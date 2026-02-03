@@ -1,0 +1,64 @@
+TABLE: damage_detections
+PURPOSE:
+Records specific damage instances identified on vehicle panels during inspection. Used to analyze damage frequency, severity, and types across different vehicles.
+
+JOINS:
+damage_detections.card_id = vehicle_cards.card_id — to filter damages by vehicle manufacturer, model, or type.
+damage_detections.card_id = repairs.card_id — to correlate detected damages with actual repair actions.
+
+COLUMNS:
+- damage_id — unique identifier for the detection [PK]
+- card_id — reference to the vehicle inspection session [FK -> vehicle_cards.card_id] (join)
+- panel_name — the specific part of the vehicle where damage was found (filter), (group)
+- damage_type — category of damage such as scratch or dent (filter), (group)
+- severity — intensity of the damage (filter), (sort)
+- confidence — AI model certainty score for the detection (filter), (aggregate)
+- detected_at — timestamp when the damage was identified (filter), (sort)
+
+TABLE: quotes
+PURPOSE:
+Stores financial cost estimates generated for a vehicle inspection. Used to track total projected repair costs and currency details for a specific card.
+
+JOINS:
+quotes.card_id = vehicle_cards.card_id — to associate cost estimates with specific vehicle metadata.
+
+COLUMNS:
+- quote_id — unique identifier for the quote [PK]
+- card_id — reference to the vehicle inspection session [FK -> vehicle_cards.card_id] (join)
+- total_estimated_cost — the total projected price for all repairs (aggregate), (sort)
+- currency — the monetary unit used for the quote (filter)
+- generated_at — timestamp when the quote was created (filter), (sort)
+
+TABLE: repairs
+PURPOSE:
+Tracks actual repair actions performed on vehicle panels and their associated costs. Used to monitor repair status, approval, and actual spending per vehicle.
+
+JOINS:
+repairs.card_id = vehicle_cards.card_id — to link repair activities to vehicle details.
+repairs.card_id = damage_detections.card_id — to match repairs to detected damages.
+
+COLUMNS:
+- repair_id — unique identifier for the repair record [PK]
+- card_id — reference to the vehicle inspection session [FK -> vehicle_cards.card_id] (join)
+- panel_name — the specific vehicle part being repaired (filter), (group)
+- repair_action — the type of work performed like replace or paint (filter), (group)
+- repair_cost — the actual cost of the repair (aggregate), (sort)
+- approved — boolean flag indicating if the repair was authorized (filter)
+- created_at — timestamp when the repair record was logged (filter), (sort)
+
+TABLE: vehicle_cards
+PURPOSE:
+Central registry for vehicle inspection sessions containing vehicle metadata. Serves as the primary dimension table for grouping damages, quotes, and repairs.
+
+JOINS:
+vehicle_cards.card_id = damage_detections.card_id — to provide vehicle context for detections.
+vehicle_cards.card_id = quotes.card_id — to provide vehicle context for quotes.
+vehicle_cards.card_id = repairs.card_id — to provide vehicle context for repairs.
+
+COLUMNS:
+- card_id — unique identifier for the inspection card [PK]
+- vehicle_type — category of vehicle such as sedan or SUV (filter), (group)
+- manufacturer — the brand of the vehicle (filter), (group)
+- model — the specific vehicle model name (filter), (group)
+- manufacture_year — the year the vehicle was produced (filter), (sort)
+- created_at — timestamp when the inspection card was opened (filter), (sort)
