@@ -1,0 +1,78 @@
+# -------------------------
+# Python
+# -------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.py[cod]
+*.so
+
+# -------------------------
+# Virtual Environment
+# -------------------------
+venv/
+.env/
+.venv/
+
+# -------------------------
+# Environment Variables
+# -------------------------
+.env
+.env.*
+!.env.example
+
+# -------------------------
+# IDE / Editor
+# -------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------------------------
+# OS Files
+# -------------------------
+.DS_Store
+Thumbs.db
+
+# -------------------------
+# Logs
+# -------------------------
+*.log
+
+# -------------------------
+# Build / Dist
+# -------------------------
+build/
+dist/
+*.egg-info/
+
+# -------------------------
+# Jupyter / Notebook
+# -------------------------
+.ipynb_checkpoints/
+
+# -------------------------
+# Database / Dumps
+# -------------------------
+*.db
+*.sqlite3
+
+# optional — choose ONE approach
+# if DB dump is large → ignore
+# clearquote_db.sql
+
+# -------------------------
+# ML / Model artifacts (future-safe)
+# -------------------------
+models/
+artifacts/
+mlruns/
+
+# -------------------------
+# Cache / Temp
+# -------------------------
+.cache/
+tmp/
+temp/
