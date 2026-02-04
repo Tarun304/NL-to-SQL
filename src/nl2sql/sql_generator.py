@@ -102,15 +102,4 @@ if __name__ == "__main__":
         print("Assumptions:", output.assumptions)
 
 
-r"""
-Avenv) PS C:\Users\tkbeh\OneDrive\Documents\My Documents\X\Projects_Self\NL to SQL> python -m src.nl2sql.sql_generator
 
-Ask NL query (or 'exit'): How many vehicles had severe front panel damages?
-
-SQL:
-SELECT COUNT(DISTINCT card_id) FROM damage_detections WHERE severity ILIKE '%severe%' AND panel_name ILIKE '%front%'
-
-Tables Used: ['damage_detections']
-Joins Used: []
-Assumptions: ["Used ILIKE with '%severe%' for severity and '%front%' for panel_name to capture relevant records based on user wording."]
-"""
