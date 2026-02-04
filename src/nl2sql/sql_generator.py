@@ -53,12 +53,13 @@ class SQLGenerator:
             - Never generate anything other than a SELECT statement
 
             ALLOWED VALUES:
-            severity:      ['low', 'moderate', 'severe']
-            damage_type:   ['scratch', 'dent', 'crack', 'dent_and_scratch', 'corrosion']
-            repair_action: ['paint', 'replace', 'buff', 'repair', 'polish']
-            vehicle_type:  ['sedan', 'SUV', 'hatchback', 'convertible', 'van']
-            currency:      ['EUR', 'USD', 'GBP']
-            panel_name:    ['front_bumper', 'rear_bumper', 'front_hood', 'rear_hood', 'left_door', 'right_door', 'left_fender', 'right_fender', 'roof', 'windshield']
+            severity:      ['minor', 'moderate', 'severe']
+            damage_type:   ['scratch', 'dent', 'crack']
+            repair_action: ['paint', 'repair', 'replace']
+            vehicle_type:  ['SUV', 'Car']
+            currency:      ['INR']
+            panel_name:    ['door_left', 'door_right', 'bonnet', 'front_bumper', 'rear_bumper']
+
 
             SCHEMA:
             {schema}
@@ -100,6 +101,3 @@ if __name__ == "__main__":
         print("\nTables Used:", output.tables_used)
         print("Joins Used:", output.joins_used)
         print("Assumptions:", output.assumptions)
-
-
-

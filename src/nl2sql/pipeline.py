@@ -11,39 +11,57 @@ class NLToSQLPipeline:
         self.executor = SQLExecutor()
         self.formatter = AnswerFormatter()
 
-    def query(self, question: str) -> dict:
-        # step 1: generate SQL from natural language
-        sql_output = self.generator.generate_sql(question)
+    def query(self, question: str, max_retries: int = 2) -> dict:
+        # track retry attempts
+        attempt = 0
+        last_error = None
 
-        # step 2: execute the SQL against the database
-        result = self.executor.execute(sql_output.sql)
+        while attempt <= max_retries:
+            # step 1: generate SQL from natural language
+            # on retry, include the previous error as context
+            if attempt == 0:
+                sql_output = self.generator.generate_sql(question)
+            else:
+                # regenerate with error feedback
+                retry_question = f"{question}\n\nPrevious attempt failed with error: {last_error}\nPlease fix the SQL."
+                sql_output = self.generator.generate_sql(retry_question)
 
-        # if execution failed, return error immediately
-        if not result["success"]:
-            return {
-                "success": False,
-                "question": question,
-                "error": result["error"],
-            }
+            # step 2: execute the SQL against the database
+            result = self.executor.execute(sql_output.sql)
 
-        # step 3: format the raw result into a human-readable answer
-        answer = self.formatter.format(
-            question=question,
-            sql=sql_output.sql,
-            rows=result["rows"],
-            assumptions=sql_output.assumptions,
-        )
+            # if execution succeeded, continue to formatting
+            if result["success"]:
+                # step 3: format the raw result into a human-readable answer
+                answer = self.formatter.format(
+                    question=question,
+                    sql=sql_output.sql,
+                    rows=result["rows"],
+                    assumptions=sql_output.assumptions,
+                )
 
-        # return complete response with all metadata
+                # return complete response with all metadata
+                return {
+                    "success": True,
+                    "question": question,
+                    "sql": sql_output.sql,
+                    "raw_result": result["rows"],
+                    "answer": answer,
+                    "tables_used": sql_output.tables_used,
+                    "joins_used": sql_output.joins_used,
+                    "assumptions": sql_output.assumptions,
+                    "retry_count": attempt,
+                }
+
+            # execution failed - store error and retry if attempts remain
+            last_error = result["error"]
+            attempt += 1
+
+        # all retries exhausted - return final error
         return {
-            "success": True,
+            "success": False,
             "question": question,
-            "sql": sql_output.sql,
-            "raw_result": result["rows"],
-            "answer": answer,
-            "tables_used": sql_output.tables_used,
-            "joins_used": sql_output.joins_used,
-            "assumptions": sql_output.assumptions,
+            "error": f"Failed after {max_retries + 1} attempts. Last error: {last_error}",
+            "retry_count": attempt - 1,
         }
 
 
@@ -74,6 +92,12 @@ if __name__ == "__main__":
             # show metadata
             print(f"Tables Used: {response['tables_used']}")
             print(f"Joins Used: {response['joins_used']}")
-            print(f"Assumptions: {response['assumptions']}\n")
+            print(f"Assumptions: {response['assumptions']}")
+            if response.get("retry_count", 0) > 0:
+                print(f"Retries: {response['retry_count']}")
+            print()
         else:
-            print(f"\nError: {response['error']}\n")
+            print(f"\nError: {response['error']}")
+            if response.get("retry_count", 0) > 0:
+                print(f"Retries attempted: {response['retry_count']}")
+            print()
