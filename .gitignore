@@ -76,3 +76,7 @@ mlruns/
 .cache/
 tmp/
 temp/
+
+*.docx
+*.pdf
+
